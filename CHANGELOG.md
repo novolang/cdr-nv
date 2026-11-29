@@ -5,6 +5,13 @@ All notable changes to cdr-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.3 — 2026-11-29
+
+### Changed
+
+- The 32-bit float of a message is written and read with `float.to_bits32` and `float.from_bits32`: the two private routines that moved the fields of a binary64 by hand, `f32_bits` and `f32_from_bits`, are gone, 37 lines.  A not-a-number, an infinity and a subnormal pass as IEEE 754 gives them.  No signature of the package changed.
+- The toolchain floor is 0.26.3, the release that has these calls.
+
 ## 0.1.2 — 2026-11-27
 
 ### Changed

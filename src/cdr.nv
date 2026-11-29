@@ -90,43 +90,6 @@ impl Error for Status
     fn message(self) -> Str
         status_name(self)
 
-// The 32-bit IEEE 754 pattern of a float, rounded to nearest even.
-//
-// There is no operation that reads an `fp32`'s bits, so the value goes
-// through a binary64 and its fields are moved: the exponent is
-// rebiased from 1023 to 127, the top 23 bits of the mantissa are kept,
-// and a result below the smallest normal number is shifted into the
-// subnormal range.  A NaN keeps the top of its payload.
-fn f32_bits(x: fp32) -> Int
-    let wide: Float = x
-    let d = float.to_bits(wide)
-    let sign = (d >>> 63) << 31
-    let e = (d >>> 52) & 0x7FF
-    let m = d & 0xFFFFFFFFFFFFF
-    if e == 0x7FF
-        return sign | 0x7F800000 | (m >>> 29)
-    if e == 0
-        return sign
-    let e32 = e - 1023 + 127
-    if e32 >= 1
-        return sign | (e32 << 23) | (m >>> 29)
-    sign | ((m | (1 << 52)) >>> (29 + 1 - e32))
-
-// The float a 32-bit IEEE 754 pattern holds.
-fn f32_from_bits(b: Int) -> fp32
-    let sign = (b >>> 31) & 1
-    let e = (b >>> 23) & 0xFF
-    let m = b & 0x7FFFFF
-    var wide: Float = 0.0
-    if e == 0xFF
-        wide = float.from_bits((sign << 63) | (0x7FF << 52) | (m << 29))
-    else if e == 0
-        let tiny = m as Float * 1.401298464324817e-45
-        wide = float.from_bits(float.to_bits(tiny) | (sign << 63))
-    else
-        wide = float.from_bits((sign << 63) | ((e - 127 + 1023) << 52) | (m << 29))
-    wide as fp32
-
 // The padding needed to bring the payload offset `off` to a multiple
 // of `n`.
 fn pad_for(off: Int, n: Int) -> Int
@@ -245,7 +208,7 @@ impl Writer
 
     // A `float32`, aligned to 4.
     fn put_f32(var self, v: fp32)
-        self.put_uint(f32_bits(v), 4)
+        self.put_uint(float.to_bits32(v), 4)
 
     // A `float64`, aligned to 8.
     fn put_f64(var self, v: Float)
@@ -417,7 +380,7 @@ impl Reader
 
     // A `float32`.
     fn get_f32(var self) -> fp32
-        f32_from_bits(self.get_uint(4))
+        float.from_bits32(self.get_uint(4)) as fp32
 
     // A `float64`.
     fn get_f64(var self) -> Float
