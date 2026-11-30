@@ -60,22 +60,14 @@ jobs:
         run: novo pkg build
 
       - name: Test
-        # One invocation per module: `novo test` takes a file, and a
-        # loop that swallowed a failure would be a green badge over a
-        # red suite — so the shell exits on the first non-zero.
-        run: |
-          set -eu
-          found=0
-          for f in tests/*.nv; do
-            [ -e "$f" ] || continue
-            found=1
-            echo "── $f"
-            novo test "$f"
-          done
-          if [ "$found" = 0 ]; then
-            echo "::error::no @test modules under tests/"
-            exit 1
-          fi
+        # `novo test <dir>` runs every `@test` module under it, in a
+        # stable order, with one summary and a non-zero exit if any
+        # module failed.  A file under tests/ that is a program and not a
+        # test module (the embedded probe) is not run here.  A directory
+        # with no `@test` module is an error in the toolchain, so a suite
+        # that quietly stopped being collected cannot pass as a green
+        # badge.
+        run: novo test tests
 
       - name: The shard bar, strict
         # The bar first-party packages are held to: canonical
