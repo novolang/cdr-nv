@@ -69,6 +69,20 @@ jobs:
         # badge.
         run: novo test tests
 
+      - name: Install the cross toolchain for the device link
+        # The audit builds the package's embedded probe for a Cortex-M
+        # target and links it.  The 64-bit division routines that image
+        # needs come from the libgcc of arm-none-eabi-gcc, which a
+        # runner does not carry; without this step the link ends in an
+        # undefined `__aeabi_ldivmod` or `__aeabi_uldivmod`.  Only the
+        # compiler package is installed: the C library that apt
+        # recommends is read by a link with package C code and not by
+        # this one.
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi
+
       - name: The shard bar, strict
         # The bar first-party packages are held to: canonical
         # formatting, a documented and tested public surface, no dead
@@ -84,6 +98,12 @@ jobs:
         # and does not fail — a bar you cannot fetch is not a bar you
         # can enforce, and failing here would teach a package author
         # nothing about their package.
+        env:
+          # The device link names lld.  A clang newer than 20 hands a
+          # bare-metal link to the GNU linker of the cross toolchain
+          # installed above, and that linker is the host's, which knows
+          # no ARM.
+          NOVO_CFLAGS: -fuse-ld=lld
         run: |
           set -eu
           mkdir -p .novo-audit
