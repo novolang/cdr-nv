@@ -103,6 +103,9 @@ fn test_cdr_test_msgs_current() [io, fs]
 // way it stops.
 @test
 fn test_run() [io, fs]
+    // `_novo/` is where the toolchain writes its build files; a fresh
+    // checkout has no such directory until a build has made it.
+    test.assert(fs.mkdir_all("_novo"))
     let dir = definitions("builtin_interfaces")
     var args = ["--package", "builtin_interfaces", "--out", "_novo/run_test.out",
                 "--tests", "_novo/run_test_tests.out"]
