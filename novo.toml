@@ -1,6 +1,6 @@
 [package]
 name        = "cdr-nv"
-version     = "0.1.3"
+version     = "0.1.4"
 description = "Common Data Representation version 1 as ROS 2 messages travel in it: a writer and a reader over fixed-capacity buffers that allocate nothing, and msggen, which turns a ROS 2 .msg or .srv definition into novo-lang structs that encode and decode through them."
 license     = "Apache-2.0"
 
@@ -28,7 +28,7 @@ tags        = ["ros2", "ros", "cdr", "xcdr", "dds", "serialization",
                "wire-format", "code-generator", "embedded", "no-alloc"]
 repository  = "https://github.com/novolang/cdr-nv"
 maintainers = ["novo-lang"]
-novo        = ">= 0.26.3"
+novo        = ">= 0.26.7"
 
 # A library: no `main`, so `novo pkg build` type-checks and effect-checks
 # every module under `src/` and writes no binary.  The generator program

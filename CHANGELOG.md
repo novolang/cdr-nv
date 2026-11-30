@@ -5,6 +5,12 @@ All notable changes to cdr-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.4 — 2026-11-30
+
+### Changed
+
+- The name checks of `msggen` call `ascii.is_digit`, `ascii.is_lower` and `ascii.is_upper`: the three private functions `is_digit`, `is_lower` and `is_upper` are gone, 11 lines.  A byte outside 0 to 127 is in no class, as before.  No signature of the package and no answer changed.  The floor is novo 0.26.7, whose first `ascii` call in a device image links no bytes (0.26.6 linked 4).
+
 ## 0.1.3 — 2026-11-29
 
 ### Changed
